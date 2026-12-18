@@ -367,14 +367,24 @@ try {
                         Throw "Could not determine correct BRIN"
                     }
                 }
+                $tmpVestiging = @{
+                    afkorting  = $vestiging.afkorting
+                    brinNummer = $brin
+                }
+                $vestigingenList.add($tmpVestiging)
             }
-            $tmpVestiging = @{
-                afkorting  = $vestiging.afkorting   
-                brinNummer = $brin
-            }
-            $vestigingenList.add($tmpVestiging)           
-        }                                  
-    }  
+        }
+    }
+
+    # Remove duplicates on brinNummer and afkorting, keeping the first entry (the main location)
+    $uniqueVestigingenList = [System.Collections.Generic.List[PSCustomObject]]::new()
+    $seenVestigingen = [System.Collections.Generic.HashSet[string]]::new()
+    foreach ($item in $vestigingenList) {
+        if ($seenVestigingen.Add("$($item.brinNummer)|$($item.afkorting)")) {
+            $uniqueVestigingenList.Add($item)
+        }
+    }
+    $vestigingenList = $uniqueVestigingenList
     
     # Make sure to filter out arrays from $outputContext.Data (If this is not mapped to type Array in the fieldmapping). This is not supported by HelloID.
     
